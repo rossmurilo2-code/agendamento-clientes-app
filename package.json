@@ -1,0 +1,26 @@
+{
+  "name": "agendamento-clientes-app",
+  "version": "1.0.0",
+  "description": "Sistema completo de agendamento de horários para barbearias e salões, com validação de horários duplicados e painel administrativo. Desenvolvido com Node.js, JavaScript e banco de dados MySQL.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rossmurilo2-code/agendamento-clientes-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/rossmurilo2-code/agendamento-clientes-app/issues"
+  },
+  "homepage": "https://github.com/rossmurilo2-code/agendamento-clientes-app#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "mysql2": "^3.22.5"
+  }
+}

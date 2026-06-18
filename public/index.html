@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Agendamentos 💈</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f4f7f6; color: #333; padding: 40px 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { text-align: center; margin-bottom: 30px; color: #2c3e50; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h2 { margin-bottom: 20px; font-size: 1.3rem; color: #34495e; border-bottom: 2px solid #ecf0f1; padding-bottom: 8px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+        button { width: 100%; padding: 12px; background: #2ecc71; border: none; color: white; font-size: 1rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: background 0.2s; }
+        button:hover { background: #27ae60; }
+        .agendamento-item { background: #f8f9fa; border-left: 4px solid #3498db; padding: 15px; border-radius: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .agendamento-info p { margin-bottom: 3px; }
+        .btn-deletar { background: #e74c3c; width: auto; padding: 6px 12px; font-size: 0.85rem; border: none; color: white; border-radius: 4px; cursor: pointer; }
+        .btn-deletar:hover { background: #c0392b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Sistema de Agendamentos 💈</h1>
+    
+    <div class="grid">
+        <!-- FORMULÁRIO -->
+        <div class="card">
+            <h2>Novo Agendamento</h2>
+            <form id="form-agendamento">
+                <div class="form-group">
+                    <label>Nome do Cliente</label>
+                    <input type="text" id="nome_cliente" required placeholder="Ex: Murilo Ross">
+                </div>
+                <div class="form-group">
+                    <label>Serviço</label>
+                    <select id="servico" required>
+                        <option value="">Selecione...</option>
+                        <option value="Corte de Cabelo">Corte de Cabelo</option>
+                        <option value="Barba Completa">Barba Completa</option>
+                        <option value="Cabelo e Barba">Cabelo e Barba</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Data e Hora</label>
+                    <input type="datetime-local" id="data_hora" required>
+                </div>
+                <button type="submit">Confirmar Agendamento 📅</button>
+            </form>
+        </div>
+
+        <!-- LISTA -->
+        <div class="card">
+            <h2>Horários Marcados</h2>
+            <div id="lista-agendamentos">
+                <!-- Os agendamentos vão aparecer aqui -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const urlAPI = 'http://localhost:3000/agendamentos';
+
+    // Buscar dados do banco e renderizar na tela
+    async function carregarAgendamentos() {
+        const res = await fetch(urlAPI);
+        const agendamentos = await res.json();
+        const lista = document.getElementById('lista-agendamentos');
+        lista.innerHTML = '';
+
+        if(agendamentos.length === 0) {
+            lista.innerHTML = '<p style="color: #7f8c8d; text-align: center;">Nenhum horário agendado.</p>';
+            return;
+        }
+
+        agendamentos.forEach(a => {
+            const dataFormatada = new Date(a.data_hora).toLocaleString('pt-BR');
+            lista.innerHTML += `
+                <div class="agendamento-item">
+                    <div class="agendamento-info">
+                        <p><strong>${a.nome_cliente}</strong></p>
+                        <p style="font-size: 0.9rem; color: #7f8c8d;">${a.servico}</p>
+                        <p style="font-size: 0.85rem; color: #3498db;">${dataFormatada}</p>
+                    </div>
+                    <button class="btn-deletar" onclick="deletarAgendamento(${a.id})">Cancelar</button>
+                </div>
+            `;
+        });
+    }
+
+    // Evento de envio de formulário com verificação de erros (CORS/Conflito)
+    document.getElementById('form-agendamento').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const dados = {
+            nome_cliente: document.getElementById('nome_cliente').value,
+            servico: document.getElementById('servico').value,
+            data_hora: document.getElementById('data_hora').value.replace('T', ' ') + ':00'
+        };
+
+        const resposta = await fetch(urlAPI, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dados)
+        });
+
+        // Caso dê conflito de horários (Erro 400 enviado pelo Back-end)
+        if (!resposta.ok) {
+            const erroData = await resposta.json();
+            alert(erroData.erro);
+            return;
+        }
+
+        document.getElementById('form-agendamento').reset();
+        carregarAgendamentos();
+    });
+
+    // Deletar agendamento do Banco
+    async function deletarAgendamento(id) {
+        if(confirm('Deseja mesmo cancelar este agendamento?')) {
+            await fetch(`${urlAPI}/${id}`, { method: 'DELETE' });
+            carregarAgendamentos();
+        }
+    }
+
+    // Inicialização automática
+    carregarAgendamentos();
+</script>
+</body>
+</html>
