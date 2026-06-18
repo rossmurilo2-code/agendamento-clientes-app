@@ -1,79 +1,260 @@
 const express = require('express');
-const cors = require('cors'); // Importando a segurança do CORS
+const cors = require('cors');
 const db = require('./db');
+
 const app = express();
 
-app.use(cors()); // Liberando o acesso para o Front-end conversar com o Back-end
+app.use(cors());
 app.use(express.json());
-app.use(express.static('public')); 
+app.use(express.static('public'));
 
-// 1. Rota de teste
+
+// =====================
+// TESTE
+// =====================
 app.get('/', (req, res) => {
-    res.send('Servidor do Sistema de Agendamentos está online! 🚀');
+    res.send('Servidor online 🚀');
 });
 
-// 2. Criar um novo agendamento (POST) com trava anti-duplicação definitiva
-app.post('/agendamentos', (req, res) => {
-    const { nome_cliente, servico, data_hora } = req.body;
 
-    // Trava Definitiva: O DATE_FORMAT força o MySQL a ignorar segundos e fuso horário, 
-    // comparando apenas Ano-Mês-Dia Hora:Minuto de forma idêntica.
-    const queryVerificar = "SELECT id FROM agendamentos WHERE DATE_FORMAT(data_hora, '%Y-%m-%d %H:%i') = DATE_FORMAT(?, '%Y-%m-%d %H:%i')";
-    
-    db.query(queryVerificar, [data_hora], (err, rows) => {
-        if (err) {
-            console.error('Erro ao verificar disponibilidade:', err);
-            return res.status(500).json({ erro: 'Erro interno ao verificar horário.' });
-        }
-
-        // Se o banco retornar qualquer registro no mesmo minuto, o horário está ocupado!
-        if (rows && rows.length > 0) {
-            return res.status(400).json({ erro: 'Desculpe, este horário já está reservado por outro cliente!' });
-        }
-
-        // Se estiver livre, realiza o insert normalmente
-        const sqlInsert = 'INSERT INTO agendamentos (nome_cliente, servico, data_hora) VALUES (?, ?, ?)';
-        db.query(sqlInsert, [nome_cliente, servico, data_hora], (err, result) => {
-            if (err) {
-                console.error('Erro ao salvar no banco:', err);
-                return res.status(500).json({ erro: 'Erro ao salvar o agendamento.' });
-            }
-            res.status(201).json({
-                mensagem: 'Agendamento realizado com sucesso! 📅',
-                id_agendamento: result.insertId
-            });
-        });
-    });
-});
-
-// 3. Listar todos os agendamentos (GET)
+// =====================
+// LISTAR AGENDAMENTOS
+// =====================
 app.get('/agendamentos', (req, res) => {
-    const sql = 'SELECT * FROM agendamentos ORDER BY data_hora ASC';
+
+    const sql = `
+        SELECT *
+        FROM agendamentos
+        ORDER BY data_hora ASC
+    `;
 
     db.query(sql, (err, results) => {
+
         if (err) {
-            console.error('Erro ao buscar agendamentos:', err);
-            return res.status(500).json({ erro: 'Erro ao buscar a lista de agendamentos.' });
+            console.error(err);
+
+            return res.status(500).json({
+                erro: 'Erro ao buscar agendamentos.'
+            });
         }
+
         res.status(200).json(results);
+
     });
+
 });
 
-// 4. Deletar um agendamento (DELETE)
-app.delete('/agendamentos/:id', (req, res) => {
+
+// =====================
+// CRIAR AGENDAMENTO
+// =====================
+app.post('/agendamentos', (req, res) => {
+
+    const { nome_cliente, servico, data_hora } = req.body;
+
+    if (!nome_cliente || !servico || !data_hora) {
+
+        return res.status(400).json({
+            erro: 'Preencha todos os campos.'
+        });
+
+    }
+
+    const dataAgendamento = new Date(data_hora);
+    const agora = new Date();
+
+    // Bloquear passado
+    if (dataAgendamento.getTime() < (agora.getTime() - 60000)) {
+
+        return res.status(400).json({
+            erro: 'Não é permitido agendar no passado.'
+        });
+
+    }
+
+    // Horário comercial
+    const hora = parseInt(
+        data_hora.split('T')[1].split(':')[0],
+        10
+    );
+
+    if (hora < 8 || hora >= 19) {
+
+        return res.status(400).json({
+            erro: 'Atendemos apenas das 08:00 às 19:00.'
+        });
+
+    }
+
+    const sql = `
+        INSERT INTO agendamentos
+        (nome_cliente, servico, data_hora)
+        VALUES (?, ?, ?)
+    `;
+
+    db.query(
+        sql,
+        [nome_cliente, servico, data_hora],
+        (err, result) => {
+
+            if (err) {
+
+                // Horário ocupado
+                if (err.code === 'ER_DUP_ENTRY') {
+
+                    return res.status(400).json({
+                        erro: 'Este horário já está reservado.'
+                    });
+
+                }
+
+                console.error(err);
+
+                return res.status(500).json({
+                    erro: 'Erro ao salvar agendamento.'
+                });
+
+            }
+
+            res.status(201).json({
+                mensagem: 'Agendamento realizado com sucesso!',
+                id: result.insertId
+            });
+
+        }
+    );
+
+});
+
+
+// =====================
+// EDITAR AGENDAMENTO
+// =====================
+app.put('/agendamentos/:id', (req, res) => {
+
     const { id } = req.params;
-    const sql = 'DELETE FROM agendamentos WHERE id = ?';
+    const { nome_cliente, servico, data_hora } = req.body;
+
+    if (!nome_cliente || !servico || !data_hora) {
+
+        return res.status(400).json({
+            erro: 'Preencha todos os campos.'
+        });
+
+    }
+
+    const dataAgendamento = new Date(data_hora);
+    const agora = new Date();
+
+    // TRAVA: Bloquear alteração para o passado
+    if (dataAgendamento.getTime() < (agora.getTime() - 60000)) {
+
+        return res.status(400).json({
+            erro: 'Não é permitido alterar o agendamento para uma data no passado.'
+        });
+
+    }
+
+    // TRAVA: Horário comercial na edição
+    const hora = parseInt(
+        data_hora.split('T')[1].split(':')[0],
+        10
+    );
+
+    if (hora < 8 || hora >= 19) {
+
+        return res.status(400).json({
+            erro: 'Horário inválido. Atendemos apenas das 08:00 às 19:00.'
+        });
+
+    }
+
+    const sql = `
+        UPDATE agendamentos
+        SET nome_cliente = ?,
+            servico = ?,
+            data_hora = ?
+        WHERE id = ?
+    `;
+
+    db.query(
+        sql,
+        [nome_cliente, servico, data_hora, id],
+        (err, result) => {
+
+            if (err) {
+
+                if (err.code === 'ER_DUP_ENTRY') {
+
+                    return res.status(400).json({
+                        erro: 'Este horário já está ocupado por outro cliente.'
+                    });
+
+                }
+
+                console.error(err);
+
+                return res.status(500).json({
+                    erro: 'Erro ao atualizar agendamento.'
+                });
+
+            }
+
+            res.status(200).json({
+                mensagem: 'Agendamento atualizado com sucesso!'
+            });
+
+        }
+    );
+
+});
+
+
+// =====================
+// EXCLUIR AGENDAMENTO
+// =====================
+app.delete('/agendamentos/:id', (req, res) => {
+
+    const { id } = req.params;
+
+    const sql = `
+        DELETE FROM agendamentos
+        WHERE id = ?
+    `;
 
     db.query(sql, [id], (err, result) => {
+
         if (err) {
-            console.error('Erro ao deletar no banco:', err);
-            return res.status(500).json({ erro: 'Erro ao deletar o agendamento.' });
+
+            console.error(err);
+
+            return res.status(500).json({
+                erro: 'Erro ao cancelar agendamento.'
+            });
+
         }
-        res.status(200).json({ mensagem: 'Agendamento cancelado com sucesso! ❌' });
+
+        if (result.affectedRows === 0) {
+
+            return res.status(404).json({
+                erro: 'Agendamento não encontrado.'
+            });
+
+        }
+
+        res.status(200).json({
+            mensagem: 'Agendamento cancelado com sucesso!'
+        });
+
     });
+
 });
 
-const PORT = 3000;
+
+// Procure por isso no final do seu server.js:
+const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () => {
-    console.log(`Servidor rodando com sucesso na porta ${PORT}!`);
+    console.log(`Servidor rodando na porta ${PORT}`);
+
 });

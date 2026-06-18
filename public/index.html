@@ -1,43 +1,159 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel de Agendamentos 💈</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        body { background-color: #f4f7f6; color: #333; padding: 40px 20px; }
-        .container { max-width: 900px; margin: 0 auto; }
-        h1 { text-align: center; margin-bottom: 30px; color: #2c3e50; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
-        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        h2 { margin-bottom: 20px; font-size: 1.3rem; color: #34495e; border-bottom: 2px solid #ecf0f1; padding-bottom: 8px; }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; }
-        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
-        button { width: 100%; padding: 12px; background: #2ecc71; border: none; color: white; font-size: 1rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: background 0.2s; }
-        button:hover { background: #27ae60; }
-        .agendamento-item { background: #f8f9fa; border-left: 4px solid #3498db; padding: 15px; border-radius: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-        .agendamento-info p { margin-bottom: 3px; }
-        .btn-deletar { background: #e74c3c; width: auto; padding: 6px 12px; font-size: 0.85rem; border: none; color: white; border-radius: 4px; cursor: pointer; }
-        .btn-deletar:hover { background: #c0392b; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sistema de Agendamentos 💈</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bootstrap-4/bootstrap-4.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #f4f7f6;
+    color: #333;
+    padding: 40px 20px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #2c3e50;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+@media(max-width:768px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #34495e;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 10px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: #2ecc71;
+    color: white;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #27ae60;
+}
+
+.agendamento-item {
+    background: #f8f9fa;
+    border-left: 4px solid #3498db;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.agendamento-info p {
+    margin-bottom: 4px;
+}
+
+.btn-editar {
+    background: #3498db;
+    width: auto;
+    padding: 8px 12px;
+    margin-right: 8px;
+}
+
+.btn-editar:hover {
+    background: #2980b9;
+}
+
+.btn-deletar {
+    background: #e74c3c;
+    width: auto;
+    padding: 8px 12px;
+}
+
+.btn-deletar:hover {
+    background: #c0392b;
+}
+
+.acoes {
+    display: flex;
+}
+</style>
 </head>
 <body>
 
 <div class="container">
     <h1>Sistema de Agendamentos 💈</h1>
-    
+
     <div class="grid">
-        <!-- FORMULÁRIO -->
         <div class="card">
             <h2>Novo Agendamento</h2>
             <form id="form-agendamento">
                 <div class="form-group">
                     <label>Nome do Cliente</label>
-                    <input type="text" id="nome_cliente" required placeholder="Ex: Murilo Ross">
+                    <input type="text" id="nome_cliente" placeholder="Ex: Murilo Ross" required>
                 </div>
+
+                <div class="form-group">
+                    <label>Telefone de Contato</label>
+                    <input type="text" id="telefone_cliente" placeholder="Ex: (11) 99999-0000" maxlength="15" required>
+                </div>
+
                 <div class="form-group">
                     <label>Serviço</label>
                     <select id="servico" required>
@@ -47,91 +163,206 @@
                         <option value="Cabelo e Barba">Cabelo e Barba</option>
                     </select>
                 </div>
+
                 <div class="form-group">
                     <label>Data e Hora</label>
                     <input type="datetime-local" id="data_hora" required>
                 </div>
+
                 <button type="submit">Confirmar Agendamento 📅</button>
             </form>
         </div>
 
-        <!-- LISTA -->
         <div class="card">
             <h2>Horários Marcados</h2>
             <div id="lista-agendamentos">
-                <!-- Os agendamentos vão aparecer aqui -->
+                <p style="text-align:center;color:#888">Nenhum horário agendado.</p>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    const urlAPI = 'http://localhost:3000/agendamentos';
+const urlAPI = "http://localhost:3000/agendamentos";
 
-    // Buscar dados do banco e renderizar na tela
-    async function carregarAgendamentos() {
-        const res = await fetch(urlAPI);
-        const agendamentos = await res.json();
-        const lista = document.getElementById('lista-agendamentos');
-        lista.innerHTML = '';
+// ===================================
+// MÁSCARA EM TEMPO REAL PARA TELEFONE
+// ===================================
+document.getElementById('telefone_cliente').addEventListener('input', (e) => {
+    let x = e.target.value.replace(/\D/g, '').match(/(\d{0,2})(\d{0,5})(\d{0,4})/);
+    e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+});
 
-        if(agendamentos.length === 0) {
-            lista.innerHTML = '<p style="color: #7f8c8d; text-align: center;">Nenhum horário agendado.</p>';
+// =========================
+// CARREGAR AGENDAMENTOS
+// =========================
+async function carregarAgendamentos() {
+    try {
+        const resposta = await fetch(urlAPI);
+        const agendamentos = await resposta.json();
+        const lista = document.getElementById("lista-agendamentos");
+
+        lista.innerHTML = "";
+
+        if (agendamentos.length === 0) {
+            lista.innerHTML = `
+                <p style="text-align:center;color:#888">Nenhum horário agendado.</p>
+            `;
             return;
         }
 
         agendamentos.forEach(a => {
-            const dataFormatada = new Date(a.data_hora).toLocaleString('pt-BR');
+            const dataFormatada = new Date(a.data_hora).toLocaleString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
             lista.innerHTML += `
                 <div class="agendamento-item">
                     <div class="agendamento-info">
                         <p><strong>${a.nome_cliente}</strong></p>
-                        <p style="font-size: 0.9rem; color: #7f8c8d;">${a.servico}</p>
-                        <p style="font-size: 0.85rem; color: #3498db;">${dataFormatada}</p>
+                        <p style="color:#7f8c8d">${a.servico}</p>
+                        <p style="color:#3498db">${dataFormatada}</p>
                     </div>
-                    <button class="btn-deletar" onclick="deletarAgendamento(${a.id})">Cancelar</button>
+                    <div class="acoes">
+                        <button class="btn-editar" onclick="editarAgendamento(${a.id}, '${a.nome_cliente}', '${a.servico}', '${a.data_hora}')">
+                            Editar
+                        </button>
+                        <button class="btn-deletar" onclick="deletarAgendamento(${a.id})">
+                            Cancelar
+                        </button>
+                    </div>
                 </div>
             `;
         });
+    } catch {
+        Swal.fire('Erro', 'Não foi possível carregar os agendamentos.', 'error');
     }
+}
 
-    // Evento de envio de formulário com verificação de erros (CORS/Conflito)
-    document.getElementById('form-agendamento').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        
-        const dados = {
-            nome_cliente: document.getElementById('nome_cliente').value,
-            servico: document.getElementById('servico').value,
-            data_hora: document.getElementById('data_hora').value.replace('T', ' ') + ':00'
-        };
+// =========================
+// NOVO AGENDAMENTO
+// =========================
+document.getElementById("form-agendamento").addEventListener("submit", async (e) => {
+    e.preventDefault();
 
+    const nome = document.getElementById("nome_cliente").value;
+    const telefone = document.getElementById("telefone_cliente").value;
+
+    const dados = {
+        // Envia o nome e telefone juntos formatados para o servidor
+        nome_cliente: `${nome} - ${telefone}`,
+        servico: document.getElementById("servico").value,
+        data_hora: document.getElementById("data_hora").value
+    };
+
+    try {
         const resposta = await fetch(urlAPI, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(dados)
         });
 
-        // Caso dê conflito de horários (Erro 400 enviado pelo Back-end)
+        const retorno = await resposta.json();
+
         if (!resposta.ok) {
-            const erroData = await resposta.json();
-            alert(erroData.erro);
+            Swal.fire({
+                icon: 'error',
+                title: 'Agendamento recusado',
+                text: retorno.erro
+            });
             return;
         }
 
-        document.getElementById('form-agendamento').reset();
+        Swal.fire({
+            icon: 'success',
+            title: 'Sucesso!',
+            text: retorno.mensagem
+        });
+
+        document.getElementById("form-agendamento").reset();
         carregarAgendamentos();
+    } catch {
+        Swal.fire({
+            icon: 'error',
+            title: 'Erro',
+            text: 'Não foi possível conectar ao servidor.'
+        });
+    }
+});
+
+// =========================
+// EXCLUIR AGENDAMENTO
+// =========================
+async function deletarAgendamento(id) {
+    const resultado = await Swal.fire({
+        title: 'Tem certeza?',
+        text: 'Deseja cancelar este agendamento?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sim',
+        cancelButtonText: 'Voltar',
+        confirmButtonColor: '#e74c3c'
     });
 
-    // Deletar agendamento do Banco
-    async function deletarAgendamento(id) {
-        if(confirm('Deseja mesmo cancelar este agendamento?')) {
-            await fetch(`${urlAPI}/${id}`, { method: 'DELETE' });
-            carregarAgendamentos();
+    if (!resultado.isConfirmed) return;
+
+    const resposta = await fetch(`${urlAPI}/${id}`, { method: 'DELETE' });
+    const retorno = await resposta.json();
+
+    Swal.fire('Sucesso!', retorno.mensagem, 'success');
+    carregarAgendamentos();
+}
+
+// =========================
+// EDITAR AGENDAMENTO
+// =========================
+async function editarAgendamento(id, nome, servico, data_hora) {
+    const { value: formValues } = await Swal.fire({
+        title: 'Editar Agendamento',
+        html: `
+            <input id="swal-nome" class="swal2-input" value="${nome}">
+            <select id="swal-servico" class="swal2-input">
+                <option ${servico === 'Corte de Cabelo' ? 'selected' : ''}>Corte de Cabelo</option>
+                <option ${servico === 'Barba Completa' ? 'selected' : ''}>Barba Completa</option>
+                <option ${servico === 'Cabelo e Barba' ? 'selected' : ''}>Cabelo e Barba</option>
+            </select>
+            <input type="datetime-local" id="swal-data" class="swal2-input" value="${data_hora.slice(0,16)}">
+        `,
+        focusConfirm: false,
+        preConfirm: () => {
+            return {
+                nome_cliente: document.getElementById("swal-nome").value,
+                servico: document.getElementById("swal-servico").value,
+                data_hora: document.getElementById("swal-data").value
+            };
         }
+    });
+
+    if (!formValues) return;
+
+    const resposta = await fetch(`${urlAPI}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formValues)
+    });
+
+    const retorno = await resposta.json();
+
+    if (!resposta.ok) {
+        Swal.fire('Erro', retorno.erro, 'error');
+        return;
     }
 
-    // Inicialização automática
+    Swal.fire('Sucesso!', retorno.mensagem, 'success');
     carregarAgendamentos();
+}
+
+// Inicializar
+carregarAgendamentos();
 </script>
 </body>
 </html>

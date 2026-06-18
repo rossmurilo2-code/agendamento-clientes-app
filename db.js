@@ -1,21 +1,19 @@
 const mysql = require('mysql2');
+require('dotenv').config(); // Carrega as variáveis do arquivo .env
 
-// Cria a conexão com o banco de dados
 const connection = mysql.createConnection({
-    host: '127.0.0.1',
-    user: 'root',
-    password: 'mysql', // Se você colocou senha no SENAI, digite ela aqui dentro das aspas (ex: 'root' ou 'mysql')
-    database: 'db_barbearia',
-    port: 3306
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME
 });
 
-// Testa se a conexão funcionou
 connection.connect((err) => {
     if (err) {
-        console.error('Erro ao conectar no MySQL: ' + err.stack);
+        console.error('Erro ao conectar ao banco de dados:', err);
         return;
     }
-    console.log('Conectado ao banco de dados MySQL com sucesso! 🗄️');
+    console.log('Conexão com o banco de dados estabelecida com sucesso!');
 });
 
 module.exports = connection;
